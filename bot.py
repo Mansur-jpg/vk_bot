@@ -6,68 +6,118 @@ from vk_api.keyboard import VkKeyboard, VkKeyboardColor
 from PERSONAL_DATA import VK_TOKEN, GROUP_ID
 
 players = {}
-current_keyboard = {}
 
 SCENES = {
     'start': {
-        'text': 'Ты стоишь на развилке в тёмном лесу. Тропа уходит вправо, к реке, и влево, в чащу. Где-то вдалеке слышен шум воды. Нужно решить, куда идти.',
+        'text': (
+            'Ты открываешь глаза и видишь знакомый кубический мир. '
+            'Солнце высоко, но до ночи осталось не так много времени. '
+            'В этом мире нужно успеть сделать что-то важное до заката. '
+            'Что выберешь?'
+        ),
         'actions': [
-            ('Пойти к реке', 'river', {'action': 'go_river'}),
-            ('Пойти в чащу', 'forest', {'action': 'go_forest'}),
+            ('Сделать кровать', 'bed', {'action': 'bed'}),
+            ('Построить домик', 'house', {'action': 'house'}),
+            ('Пойти в шахту', 'mine', {'action': 'mine'}),
+            ('Пойти в деревню', 'village', {'action': 'village'}),
         ]
     },
-    'river': {
-        'text': 'Ты выходишь к широкой реке. Мост выглядит старым, но перейти можно. На берегу лежит ржавый ключ. Если поискать обход, можно потратить время, но найти что-то полезное.',
+    'bed': {
+        'text': (
+            'Ты наспех сколотил кровать из досок и шерсти. '
+            'Шерсть пришлось искать по окрестностям — и ты случайно набрёл на сломанный портал в берёзовой роще. '
+            'Он тихо гудел, но был засыпан землёй. Ты решил не трогать его. '
+            'Кровать готова.'
+        ),
         'actions': [
-            ('Перейти мост', 'crossing', {'action': 'cross_bridge'}),
-            ('Искать обход', 'detour', {'action': 'find_detour'}),
-            ('Подобрать ключ', 'river_key', {'action': 'take_key'}),
+            ('Построить домик', 'house', {'action': 'house'}),
+            ('Пойти в шахту', 'mine', {'action': 'mine'}),
+            ('Пойти в деревню', 'village', {'action': 'village'}),
+            ('Сделать алмазную броню', 'diamond_armor', {'action': 'diamond_armor'}),
         ]
     },
-    'forest': {
-        'text': 'В чаще темно, но ты замечаешь сундук под старым дубом. Он заперт. Рядом валяется палка. Можно попробовать открыть сундук или обойти его и идти дальше.',
+    'house': {
+        'text': (
+            'Ты построил небольшой дом из дуба и булыжника. '
+            'Пока строил, забрался на красивый холм в берёзовом биоме — оттуда открывался вид на весь мир. '
+            'Ты поставил дверь, факелы и сундук. Дом готов.'
+        ),
         'actions': [
-            ('Открыть сундук', 'chest', {'action': 'open_chest'}),
-            ('Обойти сундук', 'past_chest', {'action': 'pass_chest'}),
+            ('Сделать кровать', 'bed', {'action': 'bed'}),
+            ('Пойти в шахту', 'mine', {'action': 'mine'}),
+            ('Пойти в деревню', 'village', {'action': 'village'}),
+            ('Сделать алмазную броню', 'diamond_armor', {'action': 'diamond_armor'}),
         ]
     },
-    'crossing': {
-        'text': 'Ты переходишь мост. На другой стороне — поляна с высоким камнем. На камне высечены странные символы. Похоже, это конец пути.',
+    'mine': {
+        'text': (
+            'Ты спустился в шахту. Факел освещает каменные стены, кирка стучит по руде. '
+            'Внезапно из темноты выходит крипер. Ты успел отскочить и заблокировать проход камнем. '
+            'Сердце колотится, но ты выбрался с ресурсами: железо, уголь, немного золота и пара алмазов. '
+            'Теперь у тебя есть материал для брони.'
+        ),
         'actions': [
-            ('Осмотреть камень', 'ending', {'action': 'inspect_stone'}),
+            ('Сделать кровать', 'bed', {'action': 'bed'}),
+            ('Построить домик', 'house', {'action': 'house'}),
+            ('Пойти в деревню', 'village', {'action': 'village'}),
+            ('Сделать алмазную броню', 'diamond_armor', {'action': 'diamond_armor'}),
         ]
     },
-    'detour': {
-        'text': 'Ты долго петляешь по берегу и находишь брод. Перейдя реку, ты выходишь на ту же поляну с камнем. Ты потратил время, но дошёл.',
+    'village': {
+        'text': (
+            'Ты дошёл до деревни. Дома из дуба, поля пшеницы, жители торгуют. '
+            'Но тут ты случайно задел голема — и он погнался за тобой. '
+            'Ты убежал, перепрыгнув через забор, и спрятался за домом. '
+            'Голем успокоился. В заброшенном доме на краю деревни ты нашёл сундук с хлебом и семенами. '
+            'Хлеб пригодится в дороге.'
+        ),
         'actions': [
-            ('Осмотреть камень', 'ending', {'action': 'inspect_stone'}),
+            ('Сделать кровать', 'bed', {'action': 'bed'}),
+            ('Построить домик', 'house', {'action': 'house'}),
+            ('Пойти в шахту', 'mine', {'action': 'mine'}),
+            ('Сделать алмазную броню', 'diamond_armor', {'action': 'diamond_armor'}),
         ]
     },
-    'river_key': {
-        'text': 'Ты подбираешь ключ. Он холодный и тяжёлый. Теперь у тебя есть ключ. Можно вернуться к мосту или поискать обход.',
+    'diamond_armor': {
+        'text': (
+            'Ты достал алмазы из шахты и выковал алмазную броню. '
+            'Она блестит на солнце, и ты чувствуешь себя почти неуязвимым. '
+            'Теперь ночь не так страшна.'
+        ),
         'actions': [
-            ('Перейти мост', 'crossing', {'action': 'cross_bridge'}),
-            ('Искать обход', 'detour', {'action': 'find_detour'}),
-        ]
-    },
-    'chest': {
-        'text': 'Ты пытаешься открыть сундук палкой. Крышка поддаётся, внутри — старый компас. Он указывает не на север, а куда-то в сторону реки. Возможно, это подсказка.',
-        'actions': [
-            ('Идти к реке', 'river', {'action': 'go_river'}),
-        ]
-    },
-    'past_chest': {
-        'text': 'Ты обходишь сундук и выходишь к реке. Мост всё ещё на месте. Теперь у тебя есть выбор: перейти или искать обход.',
-        'actions': [
-            ('Перейти мост', 'crossing', {'action': 'cross_bridge'}),
-            ('Искать обход', 'detour', {'action': 'find_detour'}),
+            ('Сделать кровать', 'bed', {'action': 'bed'}),
+            ('Построить домик', 'house', {'action': 'house'}),
+            ('Пойти в деревню', 'village', {'action': 'village'}),
         ]
     },
     'ending': {
-        'text': 'Ты осматриваешь камень. Символы складываются в карту. Ты понимаешь, что это место — не конец, а начало чего-то большего. Но на сегодня приключение закончено.',
+        'text': (
+            'Солнце садится за горизонт. Небо становится оранжевым, потом фиолетовым. '
+            'Ты стоишь на холме и смотришь, как мир погружается в темноту. '
+            'Где-то вдалеке слышны звуки мобов, но ты в безопасности. '
+            'Приятно поиграли. Зайдём завтра в этот мир.'
+        ),
         'actions': []
     }
 }
+
+ITEMS = {
+    'bed': 'шерсть',
+    'house': 'дубовые доски',
+    'mine': 'алмазы',
+    'village': 'хлеб',
+    'diamond_armor': 'алмазная броня',
+}
+
+POINTS = {
+    'bed': 10,
+    'house': 15,
+    'mine': 20,
+    'village': 15,
+    'diamond_armor': 25,
+}
+
+ACTIONS_PER_DAY = 3
 
 
 def load_players():
@@ -100,47 +150,6 @@ def get_player(user_id):
     return players[user_id]
 
 
-def create_player(user_id, name):
-    players[user_id] = {
-        'user_name': name,
-        'state': 'playing',
-        'current_scene': 'start',
-        'inventory': [],
-        'points': 0,
-    }
-    save_players()
-
-
-def show_scene(user_id):
-    player = get_player(user_id)
-    if player is None:
-        return 'Сначала напиши «начать».'
-
-    scene_code = player['current_scene']
-    if scene_code not in SCENES:
-        return 'Сцена не найдена. Напиши «сброс» и начни заново.'
-
-    scene = SCENES[scene_code]
-    text = scene['text']
-
-    if player['inventory'] != []:
-        text += '\n\nИнвентарь: ' + ', '.join(player['inventory'])
-    if player['points'] != 0:
-        text += '\nОчки: ' + str(player['points'])
-
-    keyboard = build_scene_keyboard(scene_code, scene['actions'])
-    return text, keyboard
-
-
-def build_scene_keyboard(scene_code, actions):
-    keyboard = VkKeyboard(inline=True)
-    for i, (label, target, payload) in enumerate(actions):
-        if i > 0 and i % 3 == 0:
-            keyboard.add_line()
-        keyboard.add_button(label, color=VkKeyboardColor.PRIMARY, payload=payload)
-    return keyboard.get_keyboard()
-
-
 def build_main_keyboard():
     keyboard = VkKeyboard(one_time=False)
     keyboard.add_button('Начать', color=VkKeyboardColor.POSITIVE)
@@ -148,6 +157,15 @@ def build_main_keyboard():
     keyboard.add_line()
     keyboard.add_button('Помощь', color=VkKeyboardColor.SECONDARY)
     keyboard.add_button('Выход', color=VkKeyboardColor.NEGATIVE)
+    return keyboard.get_keyboard()
+
+
+def build_scene_keyboard(actions):
+    keyboard = VkKeyboard(inline=True)
+    for i, (label, target, payload) in enumerate(actions):
+        if i > 0 and i % 3 == 0:
+            keyboard.add_line()
+        keyboard.add_button(label, color=VkKeyboardColor.PRIMARY, payload=payload)
     return keyboard.get_keyboard()
 
 
@@ -160,15 +178,59 @@ def send_message(vk, peer_id, text, keyboard=None):
     )
 
 
+def get_available_actions(player):
+    scene_code = player['current_scene']
+    if scene_code not in SCENES:
+        return []
+
+    actions = SCENES[scene_code]['actions']
+    available = []
+
+    for label, target, payload in actions:
+        action_code = payload.get('action')
+        if action_code == 'diamond_armor':
+            if 'алмазы' not in player['inventory']:
+                continue
+        available.append((label, target, payload))
+    return available
+
+
+def show_scene(user_id):
+    player = get_player(user_id)
+    if player is None:
+        return 'Сначала напиши «начать».', None
+
+    scene_code = player['current_scene']
+    if scene_code not in SCENES:
+        return 'Сцена не найдена. Напиши «сброс».', None
+
+    scene = SCENES[scene_code]
+    text = scene['text']
+
+    if player['inventory'] != []:
+        text += '\n\nИнвентарь: ' + ', '.join(player['inventory'])
+    if player['points'] != 0:
+        text += '\nОчки: ' + str(player['points'])
+    text += '\n\nДействий осталось: ' + str(ACTIONS_PER_DAY - player['actions_done'])
+
+    available = get_available_actions(player)
+    keyboard = None
+    if available != []:
+        keyboard = build_scene_keyboard(available)
+    return text, keyboard
+
+
 def process_message(vk, user_id, text, payload=None):
     text = text.lower().strip()
     player = get_player(user_id)
 
     if text == 'помощь':
         send_message(vk, user_id,
-            'Это текстовый квест. Ты проходишь сцены, делаешь выбор, собираешь предметы и очки.\n\n'
+            'Это медитативный квест в духе Minecraft. '
+            'Ты появляешься в мире и должен успеть сделать три важных дела до ночи. '
+            'Выбирай мудро.\n\n'
             'Команды:\n'
-            'начать — начать или продолжить игру\n'
+            'начать — начать или продолжить\n'
             'статус — имя, сцена, очки, инвентарь\n'
             'сброс — удалить прогресс\n'
             'меню — показать кнопки\n'
@@ -193,7 +255,8 @@ def process_message(vk, user_id, text, payload=None):
             'Имя: ' + player['user_name'] + '\n'
             'Сцена: ' + player['current_scene'] + '\n'
             'Очки: ' + str(player['points']) + '\n'
-            'Инвентарь: ' + inv)
+            'Инвентарь: ' + inv + '\n'
+            'Действий сделано: ' + str(player['actions_done']) + ' из ' + str(ACTIONS_PER_DAY))
         return
 
     if text == 'сброс':
@@ -213,6 +276,7 @@ def process_message(vk, user_id, text, payload=None):
                 'current_scene': 'start',
                 'inventory': [],
                 'points': 0,
+                'actions_done': 0,
             }
             save_players()
             send_message(vk, user_id, 'Как тебя зовут? Напиши имя или никнейм.')
@@ -223,12 +287,15 @@ def process_message(vk, user_id, text, payload=None):
         if player['state'] == 'confirm_reset':
             send_message(vk, user_id, 'Сначала подтверди сброс: «да» или «нет».')
             return
+        if player['state'] == 'finished':
+            send_message(vk, user_id, 'Ты уже закончил этот день. Напиши «сброс», чтобы начать заново.')
+            return
         text, keyboard = show_scene(user_id)
         send_message(vk, user_id, text, keyboard)
         return
 
     if player is None:
-        send_message(vk, user_id, 'Напиши «начать», чтобы начать игру.', build_main_keyboard())
+        send_message(vk, user_id, 'Привет! Это медитативный квест в духе Minecraft. Напиши «начать» или нажми кнопку.', build_main_keyboard())
         return
 
     if player['state'] == 'registration':
@@ -257,14 +324,18 @@ def process_message(vk, user_id, text, payload=None):
         send_message(vk, user_id, 'Напиши «да» или «нет».')
         return
 
+    if player['state'] == 'finished':
+        send_message(vk, user_id, 'Ты уже закончил этот день. Напиши «сброс», чтобы начать заново.')
+        return
+
     scene_code = player['current_scene']
     if scene_code not in SCENES:
         send_message(vk, user_id, 'Сцена не найдена. Напиши «сброс».')
         return
 
-    scene = SCENES[scene_code]
-    if scene['actions'] == []:
-        send_message(vk, user_id, 'Это финал. Напиши «сброс», чтобы начать заново.')
+    available = get_available_actions(player)
+    if available == []:
+        send_message(vk, user_id, 'Действий больше нет. Напиши «сброс».')
         return
 
     target_scene = None
@@ -276,41 +347,49 @@ def process_message(vk, user_id, text, payload=None):
             action_code = payload_data.get('action')
         except json.JSONDecodeError:
             action_code = None
-        for label, target, pl in scene['actions']:
+        for label, target, pl in available:
             if pl.get('action') == action_code:
                 target_scene = target
-                chosen_action = label
+                chosen_action = action_code
                 break
     else:
-        for label, target, pl in scene['actions']:
+        for label, target, pl in available:
             if label.lower() == text:
                 target_scene = target
-                chosen_action = label
+                chosen_action = pl.get('action')
                 break
 
     if target_scene is None:
-        send_message(vk, user_id, 'Такого действия нет. Вот что можно сделать:\n' + ', '.join([a[0] for a in scene['actions']]))
+        send_message(vk, user_id, 'Такого действия нет. Вот что можно сделать:\n' + ', '.join([a[0] for a in available]))
         return
 
-    if chosen_action == 'Подобрать ключ':
-        if 'ключ' not in player['inventory']:
-            player['inventory'].append('ключ')
-            player['points'] += 5
-    if chosen_action == 'Открыть сундук':
-        if 'компас' not in player['inventory']:
-            player['inventory'].append('компас')
-            player['points'] += 10
-    if chosen_action == 'Осмотреть камень':
-        if player['points'] > 0:
-            player['points'] += 20
-    if chosen_action == 'Искать обход':
-        player['points'] -= 5
+    if chosen_action in ITEMS:
+        item = ITEMS[chosen_action]
+        if item not in player['inventory']:
+            player['inventory'].append(item)
+    if chosen_action in POINTS:
+        player['points'] += POINTS[chosen_action]
 
+    player['actions_done'] += 1
     player['current_scene'] = target_scene
     save_players()
 
-    text, keyboard = show_scene(user_id)
-    send_message(vk, user_id, text, keyboard)
+    description, keyboard = show_scene(user_id)
+
+    if player['actions_done'] >= ACTIONS_PER_DAY:
+        night_text = (
+            '\n\nСолнце садится за горизонт. Небо становится оранжевым, потом фиолетовым. '
+            'Ты стоишь на холме и смотришь, как мир погружается в темноту. '
+            'Где-то вдалеке слышны звуки мобов, но ты в безопасности. '
+            'Приятно поиграли. Зайдём завтра в этот мир.'
+        )
+        player['state'] = 'finished'
+        player['current_scene'] = 'ending'
+        save_players()
+        send_message(vk, user_id, description + night_text, None)
+        return
+
+    send_message(vk, user_id, description, keyboard)
 
 
 def main():
