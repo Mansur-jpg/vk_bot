@@ -1,0 +1,4 @@
+PERSONAL_DATA.py
+.env
+__pycache__/
+.venv
